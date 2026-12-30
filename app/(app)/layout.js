@@ -21,7 +21,11 @@ export default function AppLayout({ children }) {
   if (status !== 'authenticated') {
     return (
       <div className="splash" role="status" aria-live="polite">
-        <div className="splash-seal" aria-hidden="true">م</div>
+        <div className="splash-inner">
+          <img className="splash-logo" src="/brand/ravandnx-logo.png" alt="" width="64" height="64" />
+          <div className="splash-text">RavandNX</div>
+          <div className="splash-sub">در حال بارگذاری…</div>
+        </div>
       </div>
     );
   }

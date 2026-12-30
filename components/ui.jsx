@@ -72,10 +72,20 @@ export function Empty({ title = 'موردی یافت نشد', text, action }) {
 
 export function Loading({ rows = 4 }) {
   return (
-    <div className="stack" aria-busy="true" style={{ padding: 20 }}>
-      {Array.from({ length: rows }).map((_, i) => (
-        <div key={i} className="skeleton" style={{ width: `${92 - i * 11}%` }} />
-      ))}
+    <div className="loader" aria-busy="true" role="status">
+      <div className="loader-head">
+        <span className="loader-dot" aria-hidden="true" />
+        <span>در حال بارگذاری…</span>
+      </div>
+      <div className="loader-rows">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div key={i} className="loader-row" style={{ animationDelay: `${i * 0.12}s` }}>
+            <span className="loader-cell" />
+            <span className="loader-cell short" />
+            <span className="loader-cell" />
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
