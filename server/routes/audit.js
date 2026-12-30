@@ -1,7 +1,7 @@
 'use strict';
 
-const express = require('express');
-const router = express.Router();
+const { Router } = require('../http/router');
+const router = new Router();
 const auditRepo = require('../repo/auditRepo');
 
 router.get('/', require('../middleware/auth').authenticate,

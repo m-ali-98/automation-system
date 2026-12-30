@@ -1,3 +1,5 @@
 node_modules/
 data/
 *.log
+.next/
+next-env.d.ts

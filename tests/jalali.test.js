@@ -11,7 +11,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const server = require('../server/utils/jalali');
-const browser = require('../src/app/core/utils/jalali.js');
+const browser = require('../public/app/core/utils/jalali.js');
 
 for (const [name, lib] of [['server', server], ['browser', browser]]) {
   test(`${name}: known dates`, () => {

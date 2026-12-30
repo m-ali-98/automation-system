@@ -2,9 +2,11 @@
   "name": "automation-system",
   "version": "1.0.0",
   "description": "سامانه مکاتبات اداری — Administrative Correspondence System",
-  "main": "server/index.js",
+  "main": "server/app.js",
   "scripts": {
-    "start": "node server/index.js",
+    "dev": "next dev -H 0.0.0.0 -p 3000",
+    "build": "next build",
+    "start": "next start -H 0.0.0.0 -p 3000",
     "test": "node --test tests/lifecycle.test.js tests/jalali.test.js"
   },
   "repository": {
@@ -21,9 +23,10 @@
   "dependencies": {
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
-    "cors": "^2.8.6",
-    "express": "^5.3.0",
     "jsonwebtoken": "^9.0.3",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "uuid": "^14.0.3"
   }
 }

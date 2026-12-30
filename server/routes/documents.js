@@ -5,8 +5,8 @@
  * Mounted at /api, so paths below are relative to /api.
  */
 
-const express = require('express');
-const router = express.Router();
+const { Router } = require('../http/router');
+const router = new Router();
 const { authenticate } = require('../middleware/auth');
 const { requirePermission } = require('../middleware/rbac');
 const documentService = require('../services/documentService');

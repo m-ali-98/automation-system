@@ -1,19 +1,13 @@
 'use strict';
 
-const express = require('express');
+const { Router } = require('../http/router');
 const bcrypt = require('bcryptjs');
-const router = express.Router();
-const { getDb, initDb } = require('../db');
+const router = new Router();
+const { getDb } = require('../db');
 const userRepo = require('../repo/userRepo');
 const { generateAccessToken, generateRefreshToken, buildTokenPayload, parseAuthHeader, decodeToken } = require('../auth');
 const config = require('../config');
 
-// Ensure DB is initialized
-initDb();
-userRepo.initDefaultSequences && userRepo.initDefaultSequences();
-// Initialize number sequences
-const numberRepo = require('../repo/numberRepo');
-numberRepo.initDefaultSequences();
 
 /**
  * POST /api/auth/login

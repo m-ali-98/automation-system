@@ -3,8 +3,8 @@
  * authorization scope (letter:read / letter:read_any), so a report never
  * shows letters the caller could not open.
  */
-const express = require('express');
-const router = express.Router();
+const { Router } = require('../http/router');
+const router = new Router();
 const { authenticate } = require('../middleware/auth');
 const { requireAnyPermission } = require('../middleware/rbac');
 const letterService = require('../services/letterService');

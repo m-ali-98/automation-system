@@ -5,16 +5,16 @@ const path = require('path');
 const fs = require('fs');
 const config = require('./config');
 
-let db = null;
+// One connection per process. Stored on globalThis so Next.js route bundles share it.
 
 function getDb() {
-  if (db) return db;
+  if (globalThis.__acsDb) return globalThis.__acsDb;
   const dbPath = config.database.path;
   const dir = path.dirname(dbPath);
   if (!fs.existsSync(dir)) {
     fs.mkdirSync(dir, { recursive: true });
   }
-  db = new sqlite3(dbPath, {
+  const db = new sqlite3(dbPath, {
     fileMustExist: false,
     readonly: false,
     native: true,
@@ -22,6 +22,7 @@ function getDb() {
   db.pragma('journal_mode = WAL');
   db.pragma('foreign_keys = ON');
   db.pragma('synchronous = NORMAL');
+  globalThis.__acsDb = db;
   return db;
 }
 
@@ -489,9 +490,9 @@ function seedDefaultUsers(database) {
 }
 
 function resetDb() {
-  if (db) {
-    db.close();
-    db = null;
+  if (globalThis.__acsDb) {
+    globalThis.__acsDb.close();
+    globalThis.__acsDb = null;
   }
   const dbPath = config.database.path;
   if (fs.existsSync(dbPath)) {

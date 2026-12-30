@@ -121,7 +121,7 @@ function submitLetter(id, userId, ipAddress, userAgent, roleId) {
         assignedTo: firstStep.assignedTo,
         assignedBy: userId,
         type: firstStep.type === 'approval' ? 'approval' : firstStep.type === 'signature' ? 'signature' : 'action',
-        title: `προcessing ${firstStep.type}: ${letter.subject_fa}`,
+        title: `پردازش مرحله ${firstStep.type}: ${letter.subject_fa}`,
         description: firstStep.name,
         deadlineAt: firstStep.deadlineHours ? new Date(Date.now() + firstStep.deadlineHours * 3600000).toISOString() : null,
       });

@@ -1,7 +1,7 @@
 'use strict';
 
-const express = require('express');
-const router = express.Router();
+const { Router } = require('../http/router');
+const router = new Router();
 const notificationRepo = require('../repo/inboxRepo');
 
 router.get('/', require('../middleware/auth').authenticate,

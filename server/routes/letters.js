@@ -1,7 +1,7 @@
 'use strict';
 
-const express = require('express');
-const router = express.Router();
+const { Router } = require('../http/router');
+const router = new Router();
 const letterService = require('../services/letterService');
 const auditRepo = require('../repo/auditRepo');
 

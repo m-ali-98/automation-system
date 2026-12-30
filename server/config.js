@@ -2,6 +2,10 @@
 
 const path = require('path');
 
+// Data lives under the project root (the directory Next.js runs from), not under __dirname:
+// bundlers rewrite __dirname during `next build`.
+const ROOT = process.env.APP_ROOT || process.cwd();
+
 module.exports = {
   port: process.env.PORT ? parseInt(process.env.PORT, 10) : 3000,
   host: process.env.HOST || '0.0.0.0',
@@ -16,17 +20,13 @@ module.exports = {
     rounds: parseInt(process.env.BCRYPT_ROUNDS || '10', 10),
   },
 
-  cors: {
-    origin: process.env.CORS_ORIGIN || 'http://localhost:8080',
-    credentials: true,
-  },
 
   database: {
-    path: process.env.DB_PATH || path.join(__dirname, '..', 'data', 'app.db'),
+    path: process.env.DB_PATH || path.join(ROOT, 'data', 'app.db'),
   },
 
   upload: {
-    dir: process.env.UPLOAD_DIR || path.join(__dirname, '..', 'data', 'uploads'),
+    dir: process.env.UPLOAD_DIR || path.join(ROOT, 'data', 'uploads'),
     maxSize: parseInt(process.env.UPLOAD_MAX_SIZE || '10485760', 10), // 10 MB
     allowedTypes: [
       'image/jpeg', 'image/png', 'image/webp',
@@ -38,7 +38,7 @@ module.exports = {
   },
 
   signing: {
-    keyDir: process.env.KEYS_DIR || path.join(__dirname, '..', 'data', 'keys'),
+    keyDir: process.env.KEYS_DIR || path.join(ROOT, 'data', 'keys'),
   },
 
   timezone: process.env.TIMEZONE || 'Asia/Tehran',

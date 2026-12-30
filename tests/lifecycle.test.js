@@ -11,34 +11,26 @@
 
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
-const { spawn } = require('node:child_process');
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
 
-const PORT = 3900 + Math.floor(Math.random() * 90);
-const BASE = `http://127.0.0.1:${PORT}/api`;
+// Use a throwaway database. The config reads DB_PATH when the server modules load,
+// so set it before requiring them.
 const DB_PATH = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'acs-test-')), 'test.db');
-let server;
+process.env.DB_PATH = DB_PATH;
 
-async function waitForHealth() {
-  for (let i = 0; i < 60; i++) {
-    try {
-      const r = await fetch(`http://127.0.0.1:${PORT}/api/health`);
-      if (r.ok) return;
-    } catch (_) { /* not up yet */ }
-    await new Promise(r => setTimeout(r, 250));
-  }
-  throw new Error('server did not start');
-}
+const { dispatch } = require('../server/app');
 
+/** Calls the Next.js API dispatcher in-process with a standard Request. */
 async function call(method, route, token, body) {
   const headers = { Accept: 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const res = await fetch(BASE + route, {
+  const req = new Request(`http://localhost/api${route}`, {
     method, headers, body: body !== undefined ? JSON.stringify(body) : undefined,
   });
+  const res = await dispatch(req);
   const json = await res.json().catch(() => ({}));
   return { status: res.status, json };
 }
@@ -54,17 +46,14 @@ let managerToken;
 let letterId;
 
 before(async () => {
-  server = spawn(process.execPath, [path.join(__dirname, '..', 'server', 'index.js')], {
-    env: { ...process.env, PORT: String(PORT), DB_PATH, HOST: '127.0.0.1' },
-    stdio: ['ignore', 'ignore', 'ignore'],
-  });
-  await waitForHealth();
   adminToken = await login('admin', 'admin123');
   managerToken = await login('manager', 'manager123');
 });
 
 after(() => {
-  if (server && !server.killed) server.kill('SIGTERM');
+  const db = globalThis.__acsDb;
+  if (db) db.close();
+  globalThis.__acsDb = null;
 });
 
 test('creates a draft outgoing letter', async () => {
