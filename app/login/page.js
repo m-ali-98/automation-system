@@ -1,29 +1,25 @@
 'use client';
 
-import { Suspense, useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '../_providers/auth';
 import Icon from '../../components/Icon';
 
+// Renders fully on the server. The `next` parameter is read after mount so the
+// form never depends on client-only hooks.
 export default function LoginPage() {
-  return (
-    <Suspense fallback={null}>
-      <LoginView />
-    </Suspense>
-  );
-}
-
-function LoginView() {
   const { status, login, notice } = useAuth();
   const router = useRouter();
-  const params = useSearchParams();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [target, setTarget] = useState('/dashboard');
 
-  const next = params.get('next') || '/dashboard';
-  const target = next.startsWith('/') ? next : '/dashboard';
+  useEffect(() => {
+    const next = new URLSearchParams(window.location.search).get('next');
+    if (next && next.startsWith('/') && !next.startsWith('//')) setTarget(next);
+  }, []);
 
   useEffect(() => {
     if (status === 'authenticated') router.replace(target);
