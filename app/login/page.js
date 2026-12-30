@@ -42,8 +42,8 @@ export default function LoginPage() {
   return (
     <div className="login">
       <div className="login-card">
-        <div className="login-seal" aria-hidden="true">م</div>
-        <h1 className="login-title">سامانه مکاتبات اداری</h1>
+        <img className="login-logo" src="/brand/ravandnx-logo.png" alt="" width="72" height="72" />
+        <h1 className="login-title">RavandNX</h1>
         <p className="login-sub">برای ادامه وارد شوید</p>
 
         {notice && <div className="alert alert-warn">{notice}</div>}

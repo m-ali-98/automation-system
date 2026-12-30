@@ -6,8 +6,8 @@ import './globals.css';
 import Providers from './providers';
 
 export const metadata = {
-  title: 'سامانه مکاتبات اداری',
-  description: 'مدیریت مکاتبات، گردش کار، شماره‌گذاری و بایگانی اداری',
+  title: 'RavandNX',
+  description: 'RavandNX: مدیریت مکاتبات، گردش کار، شماره‌گذاری و بایگانی اداری',
 };
 
 export const viewport = { themeColor: '#16213a', width: 'device-width', initialScale: 1 };

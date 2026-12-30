@@ -69,8 +69,8 @@ export default function Shell({ children }) {
     <div className="app">
       <header className="topbar">
         <Link href="/dashboard" className="brand" aria-label="داشبورد">
-          <span className="brand-seal" aria-hidden="true">م</span>
-          <span className="brand-title">سامانه مکاتبات</span>
+          <img className="brand-logo" src="/brand/ravandnx-logo.png" alt="" width="40" height="40" />
+          <span className="brand-title">RavandNX</span>
         </Link>
         <form className="search" role="search" onSubmit={submitSearch}>
           <Icon name="search" size={16} />
