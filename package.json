@@ -1,0 +1,29 @@
+{
+  "name": "automation-system",
+  "version": "1.0.0",
+  "description": "سامانه مکاتبات اداری — Administrative Correspondence System",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "test": "node --test tests/lifecycle.test.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/m-ali-98/automation-system.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/m-ali-98/automation-system/issues"
+  },
+  "homepage": "https://github.com/m-ali-98/automation-system#readme",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "better-sqlite3": "^13.2.0",
+    "cors": "^2.8.6",
+    "express": "^5.3.0",
+    "jsonwebtoken": "^9.0.3",
+    "uuid": "^14.0.3"
+  }
+}
