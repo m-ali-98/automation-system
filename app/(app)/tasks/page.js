@@ -35,12 +35,12 @@ export default function TasksPage() {
 
   return (
     <>
-      <PageHead kicker="پیگیری" title="وظایف" subtitle="وظایف ارجاع‌شده و پیگیری‌ها"
+      <PageHead kicker="پیگیری" title="وظایف"
         actions={<button className="btn btn-primary" onClick={() => setDialog({ kind: 'new' })}>وظیفه جدید</button>} />
       {loading && !data && <Loading rows={5} />}
       {error && <ErrorBox error={error} />}
       {data && (data.tasks.length === 0
-        ? <Empty title="وظیفه‌ای ثبت نشده است" text="با دکمه «وظیفه جدید» اولین وظیفه را برای همکاران خود ثبت کنید." />
+        ? <Empty title="وظیفه‌ای ثبت نشده است" />
         : <Sheet flush>
             <div className="table-scroll">
               <table className="ledger">

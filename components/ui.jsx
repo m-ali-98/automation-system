@@ -114,7 +114,7 @@ export function KV({ items }) {
 /** Ledger table of letters. Clicking a row opens the letter. */
 export function LetterTable({ letters }) {
   const router = useRouter();
-  if (!letters.length) return <Empty title="مکاتبه‌ای نیست" text="با این مشخصات مکاتبه‌ای پیدا نشد." />;
+  if (!letters.length) return <Empty title="مکاتبه‌ای نیست" />;
   return (
     <div className="table-scroll">
       <table className="ledger">

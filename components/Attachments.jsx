@@ -58,7 +58,7 @@ export default function Attachments({ letter }) {
               {busy ? 'در حال بارگذاری…' : 'بارگذاری'}
             </button>
           </div>
-          <div className="field-hint" style={{ marginTop: 10 }}>انواع مجاز: PDF، Word، تصویر و متن ساده. حداکثر ۱۰ مگابایت.</div>
+          <div className="field-hint" style={{ marginTop: 10 }}>PDF، Word، تصویر یا متن؛ حداکثر ۱۰ مگابایت.</div>
         </Sheet>
       ) : (
         <div className="alert alert-info">این مکاتبه شماره‌گذاری شده و پیوست‌های آن قفل است.</div>
@@ -67,7 +67,7 @@ export default function Attachments({ letter }) {
       <ErrorBox error={error} />
       {loading && !data ? <Loading /> : (
         <Sheet flush title="فهرست پیوست‌ها">
-          {(data || []).length === 0 ? <Empty title="پیوستی ثبت نشده" text="فایل‌های مرتبط با این مکاتبه اینجا نمایش داده می‌شوند." /> : (
+          {(data || []).length === 0 ? <Empty title="پیوستی ثبت نشده" /> : (
             <div className="table-scroll">
               <table className="ledger">
                 <thead><tr><th>نام فایل</th><th>دسته</th><th>نسخه</th><th>حجم</th><th>بارگذاری‌کننده</th><th>زمان</th><th></th></tr></thead>

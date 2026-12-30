@@ -30,12 +30,12 @@ export default function WorkflowPage() {
 
   return (
     <>
-      <PageHead kicker="فرایند" title="گردش کار" subtitle="تعریف مراحل تأیید و امضا؛ نسخه‌های منتشرشده تغییرناپذیرند"
+      <PageHead kicker="فرایند" title="گردش کار"
         actions={<button className="btn btn-primary" onClick={() => setCreating(true)}>گردش کار جدید</button>} />
       {loading && !data && <Loading rows={3} />}
       {error && <ErrorBox error={error} />}
       {data && (data.length === 0
-        ? <Empty title="گردش کاری تعریف نشده است" text="مراحل تأیید و امضا را برای هر نوع مکاتبه تعریف کنید." />
+        ? <Empty title="گردش کاری تعریف نشده است" />
         : <div className="card-grid">
             {data.map(w => (
               <Sheet key={w.id}>
@@ -58,7 +58,7 @@ export default function WorkflowPage() {
         <FormDialog title="گردش کار جدید" submitLabel="ایجاد" onClose={() => setCreating(false)}
           fields={[
             { name: 'name', label: 'نام گردش کار', required: true },
-            { name: 'code', label: 'کد یکتا (انگلیسی)', required: true, ltr: true, hint: 'مثال: WF-OUT-APPROVAL' },
+            { name: 'code', label: 'کد یکتا (انگلیسی)', required: true, ltr: true },
             { name: 'type', label: 'نوع مکاتبه', type: 'select', options: Object.entries(TYPE) },
             { name: 'steps', label: 'مراحل (JSON)', type: 'textarea', required: true, ltr: true, value: STEPS_EXAMPLE },
           ]}

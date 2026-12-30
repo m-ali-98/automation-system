@@ -17,7 +17,6 @@ export default function EditLetterPage() {
     return (
       <Empty
         title="این مکاتبه قابل ویرایش نیست"
-        text="فقط پیش‌نویس‌ها ویرایش می‌شوند. وضعیت فعلی مکاتبه را در صفحه جزئیات ببینید."
         action={<Link className="btn btn-ghost" href={`/letters/${id}`}>بازگشت به مکاتبه</Link>}
       />
     );

@@ -115,7 +115,6 @@ export default function LetterActions({ letter, onChanged }) {
       )}
       {dialog?.kind === 'register' && (
         <FormDialog title="شماره‌گذاری و ثبت" submitLabel="ثبت و شماره‌گذاری" onClose={() => setDialog(null)}
-          intro="شماره مکاتبه از دنباله دفتر انتخاب‌شده تخصیص می‌یابد و پس از آن موضوع و متن قفل می‌شود."
           fields={[{
             name: 'registerType', label: 'دفتر ثبت', type: 'select',
             value: ['incoming', 'outgoing', 'internal'].includes(letter.type) ? letter.type : 'outgoing',

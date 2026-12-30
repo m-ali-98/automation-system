@@ -27,12 +27,12 @@ export default function NumberingPage() {
 
   return (
     <>
-      <PageHead kicker="شماره‌گذاری" title="شماره‌گذاری" subtitle="دنباله‌های تراکنشی؛ شماره‌ها بدون تکرار تخصیص می‌یابند"
+      <PageHead kicker="شماره‌گذاری" title="شماره‌گذاری"
         actions={<button className="btn btn-primary" onClick={() => setDialog({ kind: 'new' })}>دنباله جدید</button>} />
       {loading && !data && <Loading rows={3} />}
       {error && <ErrorBox error={error} />}
       {data && (data.length === 0
-        ? <Empty title="دنباله‌ای تعریف نشده است" text="برای هر دفتر ثبت، یک دنباله شماره‌گذاری بسازید." />
+        ? <Empty title="دنباله‌ای تعریف نشده است" />
         : <Sheet flush>
             <div className="table-scroll">
               <table className="ledger">
@@ -75,7 +75,6 @@ export default function NumberingPage() {
       )}
       {dialog?.kind === 'override' && (
         <FormDialog title="تنظیم دستی شماره" submitLabel="ثبت تغییر" danger onClose={() => setDialog(null)}
-          intro={`دنباله: ${dialog.seq.name}. این تغییر در گزارش ممیزی ثبت می‌شود.`}
           fields={[
             { name: 'newNumber', label: 'شماره جدید', type: 'number', required: true, ltr: true },
             { name: 'reason', label: 'دلیل تغییر', type: 'textarea', required: true },

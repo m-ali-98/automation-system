@@ -19,12 +19,12 @@ function Results() {
 
   return (
     <>
-      <PageHead kicker="جست‌وجو" title="نتایج جست‌وجو" subtitle={q ? `عبارت: «${q}»` : 'عبارتی وارد نشده است.'} />
-      {!q && <Empty title="برای جست‌وجو عبارتی در نوار بالا وارد کنید." />}
+      <PageHead kicker="جست‌وجو" title="نتایج جست‌وجو" subtitle={q ? `عبارت: «${q}»` : ''} />
+      {!q && <Empty title="عبارتی وارد کنید" />}
       {q && loading && !data && <Loading rows={4} />}
       {error && <ErrorBox error={error} />}
       {q && data && (data.length === 0
-        ? <Empty title="نتیجه‌ای یافت نشد" text="عبارت دیگری امتحان کنید یا املای آن را بررسی کنید." />
+        ? <Empty title="نتیجه‌ای یافت نشد" />
         : <Sheet flush><LetterTable letters={data} /></Sheet>)}
     </>
   );

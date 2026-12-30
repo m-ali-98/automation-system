@@ -18,7 +18,7 @@ export default function AuditPage() {
 
   return (
     <>
-      <PageHead kicker="امنیت و نظارت" title="گزارش ممیزی" subtitle="رویدادهای ثبت‌شده غیرقابل ویرایش هستند" />
+      <PageHead kicker="امنیت و نظارت" title="گزارش ممیزی" />
       <div className="search-field" style={{ marginBottom: 16, maxWidth: 420 }}>
         <input className="input" type="search" value={q} onChange={e => setQ(e.target.value)} placeholder="جست‌وجو در رویدادها…" aria-label="جست‌وجو در رویدادها" />
       </div>

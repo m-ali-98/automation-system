@@ -78,7 +78,7 @@ export default function Signatures({ letter }) {
           </>}
           flush
         >
-          {(data?.sigs || []).length === 0 ? <Empty title="امضایی ثبت نشده" text={SIGNABLE.includes(letter.status) ? 'پس از تأیید، امضا ثبت می‌شود.' : 'امضا پس از تأیید مکاتبه ممکن است.'} /> : (
+          {(data?.sigs || []).length === 0 ? <Empty title="امضایی ثبت نشده" /> : (
             <div className="table-scroll">
               <table className="ledger">
                 <thead><tr><th>امضاکننده</th><th>نوع</th><th>زمان</th><th>اثرانگشت</th><th>وضعیت</th></tr></thead>
@@ -122,7 +122,6 @@ export default function Signatures({ letter }) {
                 </table>
               </div>
             )}
-          <div className="small muted" style={{ marginTop: 12 }}>امضای تصویری فقط نمایشی است و در بررسی رمزنگاری لحاظ نمی‌شود.</div>
         </Sheet>
       )}
     </div>
@@ -166,7 +165,7 @@ function ProfileCard({ onSaved }) {
         </div>
         <div style={{ flex: 1, minWidth: 240, display: 'grid', gap: 10, alignContent: 'center' }}>
           <input className="input" type="file" accept=".png,.jpg,.jpeg,.webp" onChange={save} disabled={busy} aria-label="تصویر امضا" />
-          <div className="field-hint">PNG، JPG یا WEBP تا ۲ مگابایت. تصویر امضا فقط جنبه نمایشی دارد و تأیید رمزنگاری نیست.</div>
+          <div className="field-hint">PNG، JPG یا WEBP؛ حداکثر ۲ مگابایت.</div>
         </div>
       </div>
     </Sheet>

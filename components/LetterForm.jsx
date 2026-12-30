@@ -123,7 +123,6 @@ export default function LetterForm({ letter }) {
       <PageHead
         kicker={isEdit ? 'ویرایش' : 'ثبت مکاتبه'}
         title={isEdit ? 'ویرایش پیش‌نویس' : 'مکاتبه جدید'}
-        subtitle="پیش‌نویس با همین ذخیره می‌شود؛ ارسال برای تأیید جداگانه انجام می‌شود."
       />
 
       <form onSubmit={submit} className="stack">

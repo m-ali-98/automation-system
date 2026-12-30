@@ -109,7 +109,7 @@ function Summary({ letter: l }) {
 
 function Workflow({ instance }) {
   const steps = instance?.steps || [];
-  if (!steps.length) return <Empty title="گردش کار فعالی نیست" text="برای این مکاتبه مرحله‌ای ثبت نشده است." />;
+  if (!steps.length) return <Empty title="گردش کار فعالی نیست" />;
   return (
     <Sheet flush>
       <div className="table-scroll">

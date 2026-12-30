@@ -19,7 +19,7 @@ export default function DashboardPage() {
       <div className="greeting">
         <div>
           <h2>خوش آمدید، {name}</h2>
-          <p>امروز {jdateLong(now)} است. کارهای در انتظار شما در زیر آمده است.</p>
+          <p>{jdateLong(now)}</p>
         </div>
         <Link href="/letters/new" className="btn btn-gold">مکاتبه جدید</Link>
       </div>
@@ -38,7 +38,7 @@ function DashboardBody({ data }) {
 
   const cards = [
     { label: 'پیش‌نویس‌های من', value: c.myDrafts ?? 0 },
-    { label: 'موارد کارتابل', value: (c.pendingApprovals || 0) + (c.pendingSignatures || 0), hint: 'تأیید و امضا' },
+    { label: 'موارد کارتابل', value: (c.pendingApprovals || 0) + (c.pendingSignatures || 0) },
     { label: 'وظایف در انتظار', value: c.pendingTasks ?? 0 },
     { label: 'وظایف سررسیدگذشته', value: c.overdueTasks ?? 0, accent: 'var(--oxblood)' },
     { label: 'در انتظار پاسخ', value: c.awaitingResponse ?? 0 },
@@ -69,7 +69,7 @@ function DashboardBody({ data }) {
 
         <Sheet title="کارتابل من" actions={<Link className="btn btn-ghost btn-sm" href="/inbox">مشاهده کارتابل</Link>} flush>
           {inbox.length === 0
-            ? <Empty title="کارتابل خالی است" text="در حال حاضر موردی برای اقدام ندارید." />
+            ? <Empty title="کارتابل خالی است" />
             : inbox.slice(0, 8).map(it => <InboxRow key={it.id || it.itemId} item={it} />)}
         </Sheet>
       </div>

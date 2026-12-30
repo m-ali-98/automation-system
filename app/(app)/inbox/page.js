@@ -47,7 +47,7 @@ function Inbox() {
 
   return (
     <>
-      <PageHead kicker="کارتابل" title="کارتابل شما" subtitle="ارجاعیه‌ها، تأییدها، امضاها و وظایف در انتظار اقدام" />
+      <PageHead kicker="کارتابل" title="کارتابل شما" />
       <TabBar tabs={TABS} active={tab} hrefFor={k => `/inbox?tab=${k}`} />
       {loading && !data && <Loading rows={4} />}
       {error && <ErrorBox error={error} />}
@@ -56,7 +56,7 @@ function Inbox() {
       )}
       {data && !isLetterTab && (
         data.list.length === 0
-          ? <Empty title="موردی در این بخش نیست" text="وقتی ارجاع یا درخواست تازه‌ای برای شما ثبت شود، اینجا نمایش داده می‌شود." />
+          ? <Empty title="موردی در این بخش نیست" />
           : <Sheet>
               <div className="inbox-list">
                 {data.list.map(it => {

@@ -26,7 +26,7 @@ export default function ReportsPage() {
 
   return (
     <>
-      <PageHead kicker="تحلیل" title="گزارش‌های عملیاتی" subtitle="وضعیت کلی مکاتبات سازمان"
+      <PageHead kicker="تحلیل" title="گزارش‌های عملیاتی"
         actions={<button className="btn btn-secondary" disabled={exporting} onClick={exportCsv}>{exporting ? 'در حال دریافت…' : 'خروجی CSV'}</button>} />
       {loading && !data && <Loading rows={4} />}
       {error && <ErrorBox error={error} />}

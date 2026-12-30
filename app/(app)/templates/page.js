@@ -21,12 +21,12 @@ export default function TemplatesPage() {
 
   return (
     <>
-      <PageHead kicker="قالب‌ها" title="قالب‌های مکاتبه" subtitle="قالب‌ها با متغیرهای سازمانی پر می‌شوند"
+      <PageHead kicker="قالب‌ها" title="قالب‌های مکاتبه"
         actions={<button className="btn btn-primary" onClick={() => setCreating(true)}>قالب جدید</button>} />
       {loading && !data && <Loading rows={4} />}
       {error && <ErrorBox error={error} />}
       {data && (data.length === 0
-        ? <Empty title="قالبی ثبت نشده است" text="یک قالب بسازید تا در ویرایشگر مکاتبه قابل درج باشد." />
+        ? <Empty title="قالبی ثبت نشده است" />
         : <div className="card-grid">
             {data.map(t => {
               const state = t.published ? ['teal', 'منتشرشده'] : t.active === 0 ? ['', 'غیرفعال'] : ['gold', 'پیش‌نویس'];
@@ -53,11 +53,11 @@ export default function TemplatesPage() {
         <FormDialog title="ایجاد قالب" submitLabel="ایجاد قالب" onClose={() => setCreating(false)}
           fields={[
             { name: 'name', label: 'نام قالب', required: true },
-            { name: 'code', label: 'کد قالب (انگلیسی)', required: true, ltr: true, hint: 'مثال: TPL-LETTER-01' },
+            { name: 'code', label: 'کد قالب (انگلیسی)', required: true, ltr: true },
             { name: 'type', label: 'نوع مکاتبه', type: 'select', options: Object.entries(TYPE) },
             { name: 'description', label: 'توضیحات', type: 'textarea' },
-            { name: 'subject', label: 'موضوع پیش‌فرض', hint: 'می‌تواند شامل {{subject}} باشد.' },
-            { name: 'content', label: 'متن قالب', type: 'textarea', required: true, value: DEFAULT_CONTENT, hint: 'متغیرها به صورت {{نام_متغیر}} درج می‌شوند.' },
+            { name: 'subject', label: 'موضوع پیش‌فرض' },
+            { name: 'content', label: 'متن قالب', type: 'textarea', required: true, value: DEFAULT_CONTENT },
           ]}
           onSubmit={async v => {
             await api('POST', '/templates', v);
