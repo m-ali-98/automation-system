@@ -66,6 +66,7 @@ app.use('/api/inbox', inboxRoutes);
 app.use('/api/tasks', taskRoutes);
 app.use('/api/audit', auditRoutes);
 app.use('/api/archive', archiveRoutes);
+app.use('/api/reports', require('./routes/reports'));
 app.use('/api', require('./routes/documents'));
 
 // ─── Static files (SPA) ────────────────────────────────────────────────

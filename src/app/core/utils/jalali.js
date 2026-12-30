@@ -12,78 +12,57 @@ const WEEKDAY_NAMES = [
   'یکشنبه', 'دوشنبه', 'سه‌شنبه', 'چهارشنبه', 'پنج‌شنبه', 'جمعه', 'شنبه'
 ];
 
-// Jalali leap year: (year-1) % 33 ∈ {1,5,9,13,17,22,26,30}
-function isLeap(jy) {
-  const pos = (jy - 1) % 33;
-  return pos === 1 || pos === 5 || pos === 9 || pos === 13 ||
-         pos === 17 || pos === 22 || pos === 26 || pos === 30;
-}
+// Calendar arithmetic uses the Persian calendar built into the browser's Intl API.
+// Dates are read in Asia/Tehran time, so Gregorian→Jalali matches Iranian offices.
+const JALALI_FMT = new Intl.DateTimeFormat('en-u-ca-persian', {
+  year: 'numeric', month: 'numeric', day: 'numeric', timeZone: 'Asia/Tehran'
+});
 
-function daysInMonth(jy, jm) {
-  if (jm <= 6) return 31;
-  if (jm <= 11) return 30;
-  return isLeap(jy) ? 30 : 29; // Esfand
+function partsOf(date) {
+  const out = {};
+  for (const p of JALALI_FMT.formatToParts(date)) out[p.type] = p.value;
+  return { year: parseInt(out.year, 10), month: parseInt(out.month, 10), day: parseInt(out.day, 10) };
 }
 
 // ─── Gregorian → Jalali ──────────────────────────────────────
-// Uses verified JD-based algorithm
 function toJalali(gy, gm, gd) {
-  // Convert Gregorian to Julian Day Number using well-tested formula
-  const y2 = gm <= 2 ? gy - 1 : gy;
-  const m2 = gm <= 2 ? gm + 12 : gm;
-  const A = Math.floor(y2 / 100);
-  const B = 2 - A + Math.floor(A / 4);
-  const jd = Math.floor(365.25 * (y2 + 4716)) +
-             Math.floor(30.6001 * (m2 + 1)) + gd + B - 1524;
+  // Noon UTC keeps the calendar day stable in every timezone.
+  return partsOf(new Date(Date.UTC(parseInt(gy, 10), parseInt(gm, 10) - 1, parseInt(gd, 10), 12)));
+}
 
-  // Julian Day Number for 1 Farvardin 1 (Jalali epoch)
-  const JDPERSIAN = 1948320;
+// Length of a Jalali month. Esfand is 30 days only when the year is 366 days long.
+function daysInMonth(jy, jm) {
+  if (jm <= 6) return 31;
+  if (jm <= 11) return 30;
+  const start = farvardinOne(jy), next = farvardinOne(jy + 1);
+  const days = (Date.UTC(next.year, next.month - 1, next.day) - Date.UTC(start.year, start.month - 1, start.day)) / 86400000;
+  return Math.round(days) === 366 ? 30 : 29;
+}
 
-  let days = jd - JDPERSIAN;  // days from Persian epoch
-  if (days < 0) return { year: 1, month: 1, day: 1 };
+function isLeap(jy) {
+  return daysInMonth(jy, 12) === 30;
+}
 
-  let jy = 1;
-  for (;; jy++) {
-    const ydays = isLeap(jy) ? 366 : 365;
-    if (days < ydays) break;
-    days -= ydays;
+// Gregorian date of 1 Farvardin of Jalali year jy (searched near 21 March).
+function farvardinOne(jy) {
+  const base = Date.UTC(jy + 621, 2, 21, 12);
+  for (let delta = -5; delta <= 5; delta++) {
+    const d = new Date(base + delta * 86400000);
+    const j = partsOf(d);
+    if (j.year === jy && j.month === 1 && j.day === 1) {
+      return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
+    }
   }
-
-  let jm = 1;
-  for (; jm <= 12; jm++) {
-    const md = daysInMonth(jy, jm);
-    if (days < md) break;
-    days -= md;
-  }
-  return { year: jy, month: jm, day: days + 1 };
+  throw new Error('Cannot locate 1 Farvardin ' + jy);
 }
 
 // ─── Jalali → Gregorian ──────────────────────────────────────
-// Uses native JavaScript Date for reliable Gregorian conversion
-function fromJalali(jy, jm, jd2) {
-  // Calculate days from Persian epoch to this Jalali date
-  let days = 0;
-  for (let y = 1; y < jy; y++) {
-    days += isLeap(y) ? 366 : 365;
-  }
-  for (let m = 1; m < jm; m++) {
-    days += daysInMonth(jy, m);
-  }
-  days += jd2 - 1;  // 0-indexed
-
-  // Add Persian epoch JD to get Julian Day Number
-  const JDPERSIAN = 1948320;
-  const jdG = days + JDPERSIAN;
-
-  // Convert JD to Date using Unix epoch offset
-  // JD 2440587.5 = Jan 1, 1970 00:00:00 UTC (Unix epoch)
-  const unixMillis = (jdG - 2440587.5) * 86400000;
-  const date = new Date(unixMillis);
-  return {
-    year: date.getUTCFullYear(),
-    month: date.getUTCMonth() + 1,
-    day: date.getUTCDate()
-  };
+function fromJalali(jy, jm, jd) {
+  const anchor = farvardinOne(jy);
+  let offset = jd - 1;
+  for (let m = 1; m < jm; m++) offset += daysInMonth(jy, m);
+  const d = new Date(Date.UTC(anchor.year, anchor.month - 1, anchor.day, 12) + offset * 86400000);
+  return { year: d.getUTCFullYear(), month: d.getUTCMonth() + 1, day: d.getUTCDate() };
 }
 
 // ─── Formatting ──────────────────────────────────────────────

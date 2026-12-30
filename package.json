@@ -5,7 +5,7 @@
   "main": "server/index.js",
   "scripts": {
     "start": "node server/index.js",
-    "test": "node --test tests/lifecycle.test.js"
+    "test": "node --test tests/lifecycle.test.js tests/jalali.test.js"
   },
   "repository": {
     "type": "git",

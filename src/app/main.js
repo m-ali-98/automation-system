@@ -934,17 +934,22 @@
 
   // ─── Pages: reports & audit ────────────────────────────────────────
   async function pageReports() {
-    const d = await api('GET', '/dashboard/management');
+    const [d, scope] = await Promise.all([
+      api('GET', '/dashboard/management'),
+      api('GET', '/reports/correspondence'),
+    ]);
     const byStatus = d.byStatus || {};
     const byType = d.byType || {};
-    view(`${pageHead('گزارش‌های عملیاتی', 'وضعیت کلی مکاتبات سازمان')}
+    view(`${pageHead('گزارش‌های عملیاتی', 'وضعیت کلی مکاتبات سازمان',
+      `<button class="btn btn-secondary" type="button" data-report-csv>خروجی CSV</button>`)}
       ${statCards([
-        { label: 'کل مکاتبات', value: d.total },
+        { label: 'کل مکاتبات', value: scope.total },
         { label: 'نرخ تکمیل (٪)', value: d.completionRate },
         { label: 'میانگین زمان پاسخ (ساعت)', value: d.avgResponseHours },
         { label: 'مکاتبات تکمیل‌شده', value: d.completedCount },
-        { label: 'مکاتبات سررسیدگذشته', value: d.overdueCount }
+        { label: 'مکاتبات سررسیدگذشته', value: scope.overdue }
       ])}
+      ${scope.truncated ? `<div class="alert alert-warning mb-4">بیش از حد مجاز مکاتبه وجود دارد؛ فیلترهای بیشتری اعمال کنید.</div>` : ''}
       <div class="grid grid-2">
         <div class="card"><div class="card-header"><div class="card-title">بر اساس وضعیت</div></div><div class="card-body">
           ${Object.keys(byStatus).length ? Object.entries(byStatus).map(([k, v]) => kv(label(STATUS, k), faNum(v))).join('') : emptyState('داده‌ای وجود ندارد.')}
@@ -953,6 +958,20 @@
           ${Object.keys(byType).length ? Object.entries(byType).map(([k, v]) => kv(label(TYPE, k), faNum(v))).join('') : emptyState('داده‌ای وجود ندارد.')}
         </div></div>
       </div>`);
+  }
+
+  // Authorized report download. Goes through apiRaw so the Bearer token is sent.
+  async function downloadReport(path, filename) {
+    const res = await apiRaw('GET', path);
+    if (!res.ok) {
+      let msg = 'دریافت فایل انجام نشد.';
+      try { msg = (await res.json()).message || msg; } catch (_) { /* keep default */ }
+      throw new Error(msg);
+    }
+    const url = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 3000);
   }
 
   async function pageAudit() {
@@ -1362,6 +1381,7 @@
       const go = e.target.closest('[data-go]');
       if (go) { location.hash = go.dataset.go; return; }
       if (e.target.closest('[data-csv]')) exportCsv().catch(err => toast(err.message, 'error'));
+      if (e.target.closest('[data-report-csv]')) downloadReport('/reports/correspondence/export?format=csv', 'correspondence-report.csv').catch(err => toast(err.message, 'error'));
     });
     $('#loginForm').addEventListener('submit', async e => {
       e.preventDefault();
