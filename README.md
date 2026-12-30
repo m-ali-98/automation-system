@@ -18,11 +18,10 @@ Default accounts (seeded on first start, change before production use):
 ## Layout
 
 - `app/api/[...path]/route.js` — every API request is dispatched through `server/app.js`.
-- `app/route.js`, `app/[...slug]/route.js` — serve the SPA shell (`public/index.html`).
+- `app/(app)/` — React screens (Next.js App Router). `components/` — shared UI; `lib/` — API client, Jalali and formatting helpers; `app/globals.css` — design system.
 - `server/app.js` — mounts the domain routers under `/api`.
 - `server/http/` — small router, request and response adapters built on Web `Request` / `Response`.
 - `server/routes/` — endpoint modules; `server/services/` and `server/repo/` — business logic and SQL.
-- `public/` — static assets: `index.html`, `global.css`, `app/main.js`, `app/core/utils/jalali.js`.
 - `data/` — SQLite database, uploads and signing keys (git-ignored). Override with `DB_PATH`, `UPLOAD_DIR`, `KEYS_DIR`.
 
 ## Calendar

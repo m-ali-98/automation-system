@@ -11,7 +11,12 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const server = require('../server/utils/jalali');
-const browser = require('../public/app/core/utils/jalali.js');
+// The React client uses the ESM copy in lib/jalali.js. Load it here by stripping the
+// export keywords, so the same conversion code is checked in both places.
+const fs = require('node:fs');
+const path = require('node:path');
+const clientSource = fs.readFileSync(path.join(__dirname, '..', 'lib', 'jalali.js'), 'utf8').replace(/^export /gm, '');
+const browser = new Function(`${clientSource}\nreturn { toJalali, fromJalali };`)();
 
 for (const [name, lib] of [['server', server], ['browser', browser]]) {
   test(`${name}: known dates`, () => {

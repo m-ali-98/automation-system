@@ -21,6 +21,7 @@
   },
   "homepage": "https://github.com/m-ali-98/automation-system#readme",
   "dependencies": {
+    "@fontsource/vazirmatn": "^6.0.1",
     "bcryptjs": "^3.0.3",
     "better-sqlite3": "^13.2.0",
     "jsonwebtoken": "^9.0.3",
