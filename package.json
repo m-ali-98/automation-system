@@ -22,6 +22,7 @@
   "homepage": "https://github.com/m-ali-98/automation-system#readme",
   "dependencies": {
     "@fontsource/vazirmatn": "^6.0.1",
+    "@tiptap/core": "^3.35.3",
     "@tiptap/extension-character-count": "^3.35.3",
     "@tiptap/extension-highlight": "^3.35.3",
     "@tiptap/extension-link": "^3.35.3",

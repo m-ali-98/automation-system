@@ -3,12 +3,15 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, items } from '../lib/api';
-import { CONFIDENTIALITY, PRIORITY, TEMPLATE_VARS, TYPE } from '../lib/labels';
+import { CONFIDENTIALITY, LETTER_VARIABLES, PRIORITY, TYPE } from '../lib/labels';
 import { jdate, toFa } from '../lib/format';
 import { useLoader } from '../lib/hooks';
 import { useToast } from '../app/_providers/toast';
 import { Field, PageHead, Sheet } from './ui';
 import RichEditor from './RichEditor';
+import TemplatePicker from './TemplatePicker';
+import Icon from './Icon';
+import { subjectFromTemplate } from '../lib/template';
 
 export default function LetterForm({ letter }) {
   const isEdit = !!letter;
@@ -29,42 +32,38 @@ export default function LetterForm({ letter }) {
   }));
   const [initialBody] = useState(() => letter?.body_fa || '');
 
-  const templates = useLoader(() => api('GET', '/templates?limit=100').then(r => items(r).filter(t => t.active !== 0 && t.is_active !== 0)), []);
+  const [picker, setPicker] = useState(false);
+  const templates = useLoader(() => api('GET', '/templates?limit=100').then(r => items(r).filter(t => t.is_active !== 0 && t.is_published !== 0)), []);
 
   const set = (name, value) => setV(s => ({ ...s, [name]: value }));
 
-  async function applyTemplate(id) {
+  // Current value of every variable, computed from the form so chips stay live.
+  const values = {
+    organization_name: 'سازمان',
+    letter_number: letter?.letter_number || '',
+    letter_date: jdate(letter?.letter_date || new Date().toISOString()),
+    subject: v.subject_fa.trim(),
+    attachments_count: toFa(letter?.attachments?.length ?? 0),
+    recipient_name: v.recipient_name.trim(),
+    recipient_position: v.recipient_position.trim(),
+    sender_name: v.sender_name.trim(),
+    sender_position: v.sender_position.trim(),
+  };
+  const variables = LETTER_VARIABLES.map(def => ({ ...def, value: values[def.key] || '' }));
+  const varMap = Object.fromEntries(variables.map(x => [x.key, x]));
+
+  function applyTemplate(tpl, mode) {
     const editor = editorRef.current;
-    if (!editor || !id) return;
-    if (editor.getText().trim() && !window.confirm('متن فعلی با متن قالب جایگزین می‌شود. ادامه می‌دهید؟')) return;
-    const marker = '%%BODY%%';
-    const prevBody = editor.getHTML();
-    try {
-      const r = await api('POST', `/templates/${encodeURIComponent(id)}/render`, { variables: {
-        organization_name: 'سازمان',
-        letter_number: '',
-        letter_date: jdate(new Date().toISOString()),
-        recipient_name: v.recipient_name.trim(),
-        recipient_position: v.recipient_position.trim(),
-        subject: v.subject_fa.trim(),
-        body: marker,
-        sender_name: v.sender_name.trim(),
-        sender_position: v.sender_position.trim(),
-        signature_block: '',
-        attachments_count: toFa(0),
-      } });
-      const rendered = r.rendered || {};
-      if (!v.subject_fa.trim() && rendered.subject) set('subject_fa', rendered.subject.trim());
-      const html = String(rendered.content || '').split('\n').map(line => {
-        const t = line.trim();
-        if (t === marker) return marker;
-        return t ? `<p>${escapeHtml(t)}</p>` : '<p><br></p>';
-      }).join('');
-      editor.setHTML(html.includes(marker) ? html.replace(marker, prevBody) : html + prevBody);
-      toast('متن قالب درج شد.', 'success');
-    } catch (err) {
-      toast(err.message, 'error');
+    if (!editor) return;
+    if (mode === 'replace' && !editor.isEmpty() && !window.confirm('متن فعلی با قالب جایگزین می‌شود. ادامه می‌دهید؟')) return;
+    editor.insertTemplate(tpl.content || '', mode);
+    let subjectSet = false;
+    if (!v.subject_fa.trim() && tpl.subject) {
+      const subject = subjectFromTemplate(tpl.subject, varMap);
+      if (subject) { set('subject_fa', subject); subjectSet = true; }
     }
+    setPicker(false);
+    toast(subjectSet ? 'قالب درج شد و موضوع تنظیم شد.' : 'قالب درج شد.', 'success');
   }
 
   async function submit(e) {
@@ -118,21 +117,25 @@ export default function LetterForm({ letter }) {
 
         <Sheet
           title="متن مکاتبه"
-          actions={<>
-            <select className="select" style={{ width: 'auto', minWidth: 170 }} aria-label="درج از قالب" defaultValue=""
-              onChange={e => { applyTemplate(e.target.value); e.target.value = ''; }}>
-              <option value="">درج از قالب…</option>
-              {(templates.data || []).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
-            </select>
-            <select className="select" style={{ width: 'auto', minWidth: 170 }} aria-label="درج متغیر" defaultValue=""
-              onChange={e => { if (e.target.value) editorRef.current?.insertText(e.target.value); e.target.value = ''; }}>
-              <option value="">درج متغیر…</option>
-              {TEMPLATE_VARS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
-            </select>
-          </>}
+          actions={
+            <button type="button" className="btn btn-sm" onClick={() => setPicker(true)}>
+              <Icon name="template" size={15} /> قالب‌ها
+            </button>
+          }
         >
-          <RichEditor ref={editorRef} initialHTML={initialBody} />
+          <RichEditor ref={editorRef} initialHTML={initialBody} variables={variables} />
         </Sheet>
+
+        {picker && (
+          <TemplatePicker
+            templates={templates.data}
+            loading={templates.loading}
+            error={templates.error}
+            vars={variables}
+            onPick={applyTemplate}
+            onClose={() => setPicker(false)}
+          />
+        )}
 
         <div className="row">
           <button className="btn btn-primary" type="submit" disabled={saving}>{saving ? 'در حال ذخیره…' : 'ذخیره پیش‌نویس'}</button>
@@ -141,8 +144,4 @@ export default function LetterForm({ letter }) {
       </form>
     </>
   );
-}
-
-function escapeHtml(s) {
-  return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 }
