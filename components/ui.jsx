@@ -43,7 +43,7 @@ export function Sheet({ title, actions, children, flush = false, className = '' 
   );
 }
 
-const ACCENTS = ['var(--gold)', 'var(--teal)', 'var(--oxblood)', 'var(--olive)', 'var(--slate)', 'var(--ink-soft)'];
+const ACCENTS = ['var(--verm)', 'var(--ochre)', 'var(--green)', 'var(--blue)', 'var(--plum)', 'var(--ink)'];
 
 export function StatCards({ cards }) {
   return (

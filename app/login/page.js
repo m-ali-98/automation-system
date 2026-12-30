@@ -47,22 +47,20 @@ function LoginView() {
         <div className="login-ring" />
         <div className="brand">
           <span className="brand-seal">م</span>
-          <span className="brand-title">سامانه مکاتبات اداری</span>
+          <span className="brand-title">سامانه مکاتبات</span>
         </div>
-        <div>
-          <h1>هر نامه، با شماره، مسیر و سابقه‌ای روشن</h1>
-        </div>
-        <div className="login-foot">دسترسی فقط برای کاربران مجاز سازمان</div>
+        <h1>هر نامه، <em>با شماره</em>، مسیری روشن.</h1>
+        <div className="login-foot">دسترسی فقط برای کاربران مجاز</div>
       </section>
 
       <section className="login-panel">
         <div className="login-card">
-          <div className="brand-seal" style={{ display: 'grid', placeItems: 'center', width: 52, height: 52, border: '2px solid var(--gold)', borderRadius: '50%', color: 'var(--gold)', fontWeight: 800, fontSize: 24 }}>م</div>
-          <h2>ورود به سامانه</h2>
-          <div className="muted small">با نام کاربری و رمز عبور سازمانی خود وارد شوید.</div>
+          <span className="brand-seal" style={{ width: 52, height: 52, fontSize: 26 }}>م</span>
+          <h2 style={{ marginTop: 22 }}>ورود</h2>
+          <div className="sub">نام کاربری و رمز عبور سازمانی</div>
 
-          {notice && <div className="alert alert-warn" style={{ marginTop: 18 }}>{notice}</div>}
-          {error && <div className="alert alert-danger" style={{ marginTop: 18 }} role="alert">{error}</div>}
+          {notice && <div className="alert alert-warn">{notice}</div>}
+          {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
           <form className="login-form" onSubmit={submit}>
             <div className="field">
@@ -73,7 +71,7 @@ function LoginView() {
               <label className="field-label" htmlFor="password">رمز عبور</label>
               <input id="password" className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
             </div>
-            <button className="btn btn-primary" type="submit" disabled={busy} style={{ height: 46 }}>
+            <button className="btn btn-primary" type="submit" disabled={busy}>
               {busy ? 'در حال ورود…' : 'ورود'}
             </button>
           </form>
