@@ -7,24 +7,25 @@ import { useAuth } from '../app/_providers/auth';
 import { api } from '../lib/api';
 import { ROLE, label } from '../lib/labels';
 import { faNum, toFa } from '../lib/format';
+import Icon from './Icon';
 
 // Tab groups. Each item is shown only when the user holds its permission.
 const GROUPS = [
   [
-    { href: '/dashboard', text: 'داشبورد' },
-    { href: '/correspondence', text: 'مکاتبات', perm: 'letter:read' },
-    { href: '/inbox', text: 'کارتابل', perm: 'inbox:read', count: 'inbox' },
-    { href: '/tasks', text: 'وظایف', perm: 'task:read', count: 'tasks' },
-    { href: '/archive', text: 'بایگانی', perm: 'archive:read' },
-    { href: '/notifications', text: 'اعلان‌ها', count: 'notifications' },
+    { href: '/dashboard', icon: 'dashboard', text: 'داشبورد' },
+    { href: '/correspondence', icon: 'letters', text: 'مکاتبات', perm: 'letter:read' },
+    { href: '/inbox', icon: 'inbox', text: 'کارتابل', perm: 'inbox:read', count: 'inbox' },
+    { href: '/tasks', icon: 'tasks', text: 'وظایف', perm: 'task:read', count: 'tasks' },
+    { href: '/archive', icon: 'archive', text: 'بایگانی', perm: 'archive:read' },
+    { href: '/notifications', icon: 'bell', text: 'اعلان‌ها', count: 'notifications' },
   ],
   [
-    { href: '/workflow', text: 'گردش کار', perm: 'workflow:read' },
-    { href: '/templates', text: 'قالب‌ها', perm: 'template:read' },
-    { href: '/numbering', text: 'شماره‌گذاری', perm: 'numbering:read' },
-    { href: '/users', text: 'کاربران', perm: 'user:read' },
-    { href: '/reports', text: 'گزارش‌ها', perm: 'dashboard:read' },
-    { href: '/audit', text: 'ممیزی', perm: 'audit:read' },
+    { href: '/workflow', icon: 'workflow', text: 'گردش کار', perm: 'workflow:read' },
+    { href: '/templates', icon: 'template', text: 'قالب‌ها', perm: 'template:read' },
+    { href: '/numbering', icon: 'numbering', text: 'شماره‌گذاری', perm: 'numbering:read' },
+    { href: '/users', icon: 'users', text: 'کاربران', perm: 'user:read' },
+    { href: '/reports', icon: 'reports', text: 'گزارش‌ها', perm: 'dashboard:read' },
+    { href: '/audit', icon: 'audit', text: 'ممیزی', perm: 'audit:read' },
   ],
 ];
 
@@ -72,7 +73,7 @@ export default function Shell({ children }) {
           <span className="brand-title">سامانه مکاتبات</span>
         </Link>
         <form className="search" role="search" onSubmit={submitSearch}>
-          <span aria-hidden="true">⌕</span>
+          <Icon name="search" size={16} />
           <input value={q} onChange={e => setQ(e.target.value)} placeholder="جست‌وجوی مکاتبه" aria-label="جست‌وجو" />
         </form>
         <div className="spacer" />
@@ -82,7 +83,7 @@ export default function Shell({ children }) {
             <div className="user-role">{label(ROLE, user?.roleName)}</div>
           </div>
           <div className="avatar" aria-hidden="true">{initials}</div>
-          <button type="button" className="btn btn-ghost btn-sm" onClick={logout}>خروج</button>
+          <button type="button" className="btn btn-ghost btn-sm logout" onClick={logout} aria-label="خروج"><Icon name="logout" size={16} /><span>خروج</span></button>
         </div>
       </header>
 
@@ -95,6 +96,7 @@ export default function Shell({ children }) {
               const count = it.count ? counts[it.count] : 0;
               return (
                 <Link key={it.href} href={it.href} className={`tabnav-link ${active ? 'active' : ''}`} aria-current={active ? 'page' : undefined}>
+                  <Icon name={it.icon} size={17} />
                   {it.text}
                   {count > 0 && <span className="tabnav-count num">{count > 99 ? toFa('99+') : faNum(count)}</span>}
                 </Link>

@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '../_providers/auth';
+import Icon from '../../components/Icon';
 
 export default function LoginPage() {
   return (
@@ -22,10 +23,11 @@ function LoginView() {
   const [error, setError] = useState('');
 
   const next = params.get('next') || '/dashboard';
+  const target = next.startsWith('/') ? next : '/dashboard';
 
   useEffect(() => {
-    if (status === 'authenticated') router.replace(next.startsWith('/') ? next : '/dashboard');
-  }, [status, next, router]);
+    if (status === 'authenticated') router.replace(target);
+  }, [status, target, router]);
 
   async function submit(e) {
     e.preventDefault();
@@ -34,7 +36,7 @@ function LoginView() {
     setError('');
     try {
       await login(username.trim(), password);
-      router.replace(next.startsWith('/') ? next : '/dashboard');
+      router.replace(target);
     } catch (err) {
       setError(err.message || 'ورود انجام نشد.');
       setBusy(false);
@@ -43,40 +45,36 @@ function LoginView() {
 
   return (
     <div className="login">
-      <section className="login-art" aria-hidden="true">
-        <div className="login-ring" />
-        <div className="brand">
-          <span className="brand-seal">م</span>
-          <span className="brand-title">سامانه مکاتبات</span>
-        </div>
-        <h1>هر نامه، <em>با شماره</em>، مسیری روشن.</h1>
-        <div className="login-foot">دسترسی فقط برای کاربران مجاز</div>
-      </section>
+      <div className="login-card">
+        <div className="login-seal" aria-hidden="true">م</div>
+        <h1 className="login-title">سامانه مکاتبات اداری</h1>
+        <p className="login-sub">برای ادامه وارد شوید</p>
 
-      <section className="login-panel">
-        <div className="login-card">
-          <span className="brand-seal" style={{ width: 52, height: 52, fontSize: 26 }}>م</span>
-          <h2 style={{ marginTop: 22 }}>ورود</h2>
-          <div className="sub">نام کاربری و رمز عبور سازمانی</div>
+        {notice && <div className="alert alert-warn">{notice}</div>}
+        {error && <div className="alert alert-danger" role="alert">{error}</div>}
 
-          {notice && <div className="alert alert-warn">{notice}</div>}
-          {error && <div className="alert alert-danger" role="alert">{error}</div>}
-
-          <form className="login-form" onSubmit={submit}>
-            <div className="field">
-              <label className="field-label" htmlFor="username">نام کاربری</label>
-              <input id="username" className="input" dir="ltr" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} autoFocus />
-            </div>
-            <div className="field">
-              <label className="field-label" htmlFor="password">رمز عبور</label>
-              <input id="password" className="input" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
-            </div>
-            <button className="btn btn-primary" type="submit" disabled={busy}>
-              {busy ? 'در حال ورود…' : 'ورود'}
-            </button>
-          </form>
-        </div>
-      </section>
+        <form className="login-form" onSubmit={submit}>
+          <label className="login-field">
+            <span className="login-label">نام کاربری</span>
+            <span className="login-input">
+              <Icon name="user" size={18} />
+              <input id="username" dir="ltr" autoComplete="username" value={username} onChange={e => setUsername(e.target.value)} autoFocus />
+            </span>
+          </label>
+          <label className="login-field">
+            <span className="login-label">رمز عبور</span>
+            <span className="login-input">
+              <Icon name="lock" size={18} />
+              <input id="password" dir="ltr" type="password" autoComplete="current-password" value={password} onChange={e => setPassword(e.target.value)} />
+            </span>
+          </label>
+          <button className="btn btn-primary login-submit" type="submit" disabled={busy}>
+            <span>{busy ? 'در حال ورود…' : 'ورود به سامانه'}</span>
+            {!busy && <Icon name="arrow" size={18} />}
+          </button>
+        </form>
+      </div>
+      <div className="login-foot">دسترسی فقط برای کاربران مجاز سازمان</div>
     </div>
   );
 }
