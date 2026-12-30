@@ -1,21 +1,14 @@
 'use client';
 
-import { useEffect, useRef, useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { api, items } from '../lib/api';
 import { CONFIDENTIALITY, PRIORITY, TEMPLATE_VARS, TYPE } from '../lib/labels';
 import { jdate, toFa } from '../lib/format';
-import { sanitizeHtml } from '../lib/sanitize';
 import { useLoader } from '../lib/hooks';
 import { useToast } from '../app/_providers/toast';
 import { Field, PageHead, Sheet } from './ui';
-
-const TOOLS = [
-  ['bold', 'ضخیم'], ['italic', 'مورب'], ['underline', 'زیرخط'], ['|'],
-  ['justifyRight', 'راست‌چین'], ['justifyCenter', 'وسط‌چین'], ['justifyLeft', 'چپ‌چین'], ['|'],
-  ['insertUnorderedList', 'فهرست'], ['insertOrderedList', 'فهرست شماره‌دار'], ['|'],
-  ['undo', 'بازگردانی'], ['redo', 'انجام مجدد'],
-];
+import RichEditor from './RichEditor';
 
 export default function LetterForm({ letter }) {
   const isEdit = !!letter;
@@ -34,34 +27,18 @@ export default function LetterForm({ letter }) {
     recipient_position: letter?.recipient_position || '',
     cc: letter?.cc || '',
   }));
+  const [initialBody] = useState(() => letter?.body_fa || '');
 
   const templates = useLoader(() => api('GET', '/templates?limit=100').then(r => items(r).filter(t => t.active !== 0 && t.is_active !== 0)), []);
 
-  // The editor is uncontrolled: React sets its content once, then the user owns it.
-  useEffect(() => {
-    if (editorRef.current) editorRef.current.innerHTML = sanitizeHtml(letter?.body_fa || '');
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [letter?.id]);
-
   const set = (name, value) => setV(s => ({ ...s, [name]: value }));
-
-  function command(cmd) {
-    editorRef.current?.focus();
-    document.execCommand(cmd, false, null);
-  }
-
-  function insertVariable(token) {
-    editorRef.current?.focus();
-    document.execCommand('insertText', false, token);
-  }
 
   async function applyTemplate(id) {
     const editor = editorRef.current;
     if (!editor || !id) return;
-    const hasText = editor.textContent.trim().length > 0;
-    if (hasText && !window.confirm('متن فعلی با متن قالب جایگزین می‌شود. ادامه می‌دهید؟')) return;
+    if (editor.getText().trim() && !window.confirm('متن فعلی با متن قالب جایگزین می‌شود. ادامه می‌دهید؟')) return;
     const marker = '%%BODY%%';
-    const prevBody = editor.innerHTML;
+    const prevBody = editor.getHTML();
     try {
       const r = await api('POST', `/templates/${encodeURIComponent(id)}/render`, { variables: {
         organization_name: 'سازمان',
@@ -83,7 +60,7 @@ export default function LetterForm({ letter }) {
         if (t === marker) return marker;
         return t ? `<p>${escapeHtml(t)}</p>` : '<p><br></p>';
       }).join('');
-      editor.innerHTML = html.includes(marker) ? html.replace(marker, prevBody) : html + prevBody;
+      editor.setHTML(html.includes(marker) ? html.replace(marker, prevBody) : html + prevBody);
       toast('متن قالب درج شد.', 'success');
     } catch (err) {
       toast(err.message, 'error');
@@ -99,7 +76,7 @@ export default function LetterForm({ letter }) {
       const text = String(val ?? '').trim();
       if (text) payload[k] = text;
     }
-    payload.body_fa = editorRef.current?.innerHTML || '';
+    payload.body_fa = editorRef.current?.getHTML() || '';
     setSaving(true);
     try {
       if (isEdit) {
@@ -108,9 +85,8 @@ export default function LetterForm({ letter }) {
         router.push(`/letters/${letter.id}`);
       } else {
         const created = await api('POST', '/letters', payload);
-        const id = created.letter.id;
         toast('پیش‌نویس ایجاد شد.', 'success');
-        router.push(`/letters/${id}`);
+        router.push(`/letters/${created.letter.id}`);
       }
     } catch (err) {
       toast(err.message, 'error');
@@ -149,19 +125,13 @@ export default function LetterForm({ letter }) {
               {(templates.data || []).map(t => <option key={t.id} value={t.id}>{t.name}</option>)}
             </select>
             <select className="select" style={{ width: 'auto', minWidth: 170 }} aria-label="درج متغیر" defaultValue=""
-              onChange={e => { if (e.target.value) insertVariable(e.target.value); e.target.value = ''; }}>
-              <option value="">درج متغیر قالب…</option>
+              onChange={e => { if (e.target.value) editorRef.current?.insertText(e.target.value); e.target.value = ''; }}>
+              <option value="">درج متغیر…</option>
               {TEMPLATE_VARS.map(([k, t]) => <option key={k} value={k}>{t}</option>)}
             </select>
           </>}
         >
-          <div className="toolbar" role="toolbar" aria-label="ابزار متن" style={{ marginBottom: 12, gap: 6 }}>
-            {TOOLS.map((tool, i) => tool[0] === '|'
-              ? <span key={`s${i}`} style={{ width: 1, height: 24, background: 'var(--rule)' }} aria-hidden="true" />
-              : <button key={tool[0]} type="button" className="btn btn-ghost btn-xs" onMouseDown={e => e.preventDefault()} onClick={() => command(tool[0])}>{tool[1]}</button>)}
-          </div>
-          <div ref={editorRef} className="textarea letter-body" contentEditable suppressContentEditableWarning dir="rtl" lang="fa"
-            aria-label="متن مکاتبه" style={{ minHeight: 320, padding: '18px 22px', background: '#fffefb', lineHeight: 2 }} />
+          <RichEditor ref={editorRef} initialHTML={initialBody} />
         </Sheet>
 
         <div className="row">
