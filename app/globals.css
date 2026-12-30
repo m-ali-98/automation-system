@@ -598,23 +598,31 @@ input[type="file"]::file-selector-button {
 
 /* ── Rich text editor ──────────────────────────────────────────── */
 .rte {
-  border: 1.5px solid var(--ink); border-radius: 4px; overflow: hidden;
+  border: 1.5px solid var(--ink); border-radius: 4px;
   background: var(--card);
 }
+.rte > .rte-bar:first-child { border-radius: 3px 3px 0 0; }
+.rte > .rte-foot { border-radius: 0 0 3px 3px; }
 .rte-loading { min-height: 480px; }
 .rte-bar {
   position: sticky; top: var(--topbar-h, 68px); z-index: 3;
-  display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
-  padding: 8px 10px; background: var(--card);
+  padding: 6px 10px 8px; background: var(--card);
   border-bottom: 1.5px solid var(--ink);
 }
+.rte-row {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 0;
+  min-height: 42px;
+}
+.rte-row + .rte-row { border-top: 1px dashed var(--hair); }
+.rte-insert .rte-tool { display: inline-flex; align-items: center; gap: 6px; height: 34px; }
+.rte-insert .rte-tool-text { white-space: nowrap; }
 .rte-group {
   display: flex; align-items: center; gap: 2px;
   padding: 0 8px; border-inline-start: 1px solid var(--hair);
 }
-.rte-group:first-child { border-inline-start: 0; padding-inline-start: 0; }
+.rte-row > .rte-group:first-child { border-inline-start: 0; padding-inline-start: 0; }
 .rte-end { margin-inline-start: auto; border-inline-end: 0; }
-.rte-table-tools { background: var(--verm-soft); border-radius: 4px; padding: 2px 6px; border-inline-start: 0; }
+.rte-table-tools { background: var(--verm-soft); border-radius: 4px; padding: 2px 6px; margin-inline-start: 8px; border-inline-start: 0; }
 .rte-tool {
   min-width: 34px; height: 34px; padding: 0 7px;
   display: inline-grid; place-items: center;

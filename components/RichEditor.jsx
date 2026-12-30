@@ -319,6 +319,7 @@ function Editor({ editor, variables }) {
   return (
     <div className="rte">
       <div className="rte-bar" role="toolbar" aria-label="ابزار متن">
+        <div className="rte-row">
         <div className="rte-group">
           <Tool label="پاراگراف" active={s.para} onClick={() => chain().setParagraph().run()}>¶</Tool>
           <Tool label="عنوان ۱" title="عنوان بزرگ" active={s.h1} onClick={() => chain().toggleHeading({ level: 1 }).run()}>H1</Tool>
@@ -346,6 +347,8 @@ function Editor({ editor, variables }) {
           <Tool label="چپ‌چین" active={s.alignEnd} onClick={() => chain().setTextAlign('left').run()}><Icon name="alignEnd" size={17} /></Tool>
           <Tool label="تراز دوطرفه" active={s.alignJustify} onClick={() => chain().setTextAlign('justify').run()}><Icon name="alignJustify" size={17} /></Tool>
         </div>
+        </div>
+        <div className="rte-row">
         <div className="rte-group">
           <Tool label="پیوند" title="افزودن یا ویرایش پیوند" active={s.link} onClick={openLink}><Icon name="link" size={17} /></Tool>
           {s.link && <Tool label="حذف پیوند" onClick={() => chain().extendMarkRange('link').unsetLink().run()}><Icon name="unlink" size={17} /></Tool>}
@@ -355,8 +358,8 @@ function Editor({ editor, variables }) {
           <div className="rte-group rte-table-tools">
             <Tool label="افزودن ردیف" onClick={() => chain().addRowAfter().run()}><Icon name="rowAdd" size={17} /></Tool>
             <Tool label="افزودن ستون" onClick={() => chain().addColumnAfter().run()}><Icon name="colAdd" size={17} /></Tool>
-            <Tool label="حذف ستون" onClick={() => chain().deleteColumn().run()}>−col</Tool>
-            <Tool label="حذف ردیف" onClick={() => chain().deleteRow().run()}>−row</Tool>
+            <Tool label="حذف ستون" onClick={() => chain().deleteColumn().run()}>−ستون</Tool>
+            <Tool label="حذف ردیف" onClick={() => chain().deleteRow().run()}>−ردیف</Tool>
             <Tool label="حذف جدول" onClick={() => chain().deleteTable().run()}><Icon name="trash" size={17} /></Tool>
           </div>
         )}
@@ -391,6 +394,7 @@ function Editor({ editor, variables }) {
           <Tool label="پاک‌سازی قالب" onClick={() => chain().unsetAllMarks().clearNodes().run()}><Icon name="eraser" size={17} /></Tool>
           <Tool label="بازگردانی" disabled={!s.canUndo} onClick={() => chain().undo().run()}><Icon name="undo" size={17} /></Tool>
           <Tool label="انجام مجدد" disabled={!s.canRedo} onClick={() => chain().redo().run()}><Icon name="redo" size={17} /></Tool>
+        </div>
         </div>
         {linkOpen && (
           <div className="rte-link" role="group" aria-label="پیوند">
